@@ -515,7 +515,7 @@ export default function PaginaMapa() {
         <div className="max-w-lg mx-auto grid grid-cols-3 gap-2 text-center font-bold text-sm">
 
           <Link
-            href="/"
+            href="/veredas"
             className="py-2 rounded-xl hover:bg-sky-50"
           >
             Veredas

@@ -2,6 +2,7 @@
 
 import { redirect } from 'next/navigation';
 import { crearClienteAdmin } from '@/lib/supabase-admin';
+import { urlSupabase } from '@/lib/supabase-url';
 import { borrarSesion, crearSesion } from '@/lib/sesion';
 import { esCedulaValida, limpiarCedula } from '@/lib/cedula';
 
@@ -23,7 +24,15 @@ function destinoSeguro(valor: FormDataEntryValue | null) {
 // devuelve un error legible en vez de romper la página.
 async function llamarRpc(nombre: string, args: Record<string, string>) {
   try {
-    return await crearClienteAdmin().rpc(nombre, args);
+    const resultado = await crearClienteAdmin().rpc(nombre, args);
+    if (resultado.error) {
+      // Datos para diagnosticar (no son secretos): versión desplegada y
+      // dominio de Supabase al que se está llamando.
+      console.error(
+        `[${nombre}] commit=${process.env.VERCEL_GIT_COMMIT_SHA?.slice(0, 7) ?? 'local'} supabase=${urlSupabase() ?? 'sin URL'}`
+      );
+    }
+    return resultado;
   } catch (e) {
     console.error(e);
     return {

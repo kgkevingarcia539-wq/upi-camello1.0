@@ -3,6 +3,7 @@ import { Suspense } from 'react';
 import { createClient } from '@supabase/supabase-js';
 import Link from 'next/link';
 import { BotonSesion } from '@/components/boton-sesion';
+import { urlSupabase } from '@/lib/supabase-url';
 
 import {
   consultarClimaAire,
@@ -185,7 +186,7 @@ function obtenerNivel(
 }
 
 async function ContenidoVeredas() {
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const url = urlSupabase();
 
   const key =
     process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||

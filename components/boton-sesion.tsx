@@ -1,5 +1,5 @@
 import Link from 'next/link';
-import { obtenerUsuario } from '@/lib/supabase/server';
+import { obtenerUsuario } from '@/lib/sesion';
 import { cerrarSesion } from '@/app/login/actions';
 
 /**

@@ -1,5 +1,5 @@
-import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
+import { COOKIE_SESION, verificarSesion } from '@/lib/sesion-token';
 
 // Rutas de la app: requieren haber iniciado sesión.
 const RUTAS_PROTEGIDAS = ['/veredas', '/mapa', '/mi-finca'];
@@ -9,36 +9,9 @@ const RUTAS_SOLO_VISITANTES = ['/', '/login'];
 const INICIO_APP = '/veredas';
 
 export async function proxy(request: NextRequest) {
-  let response = NextResponse.next({ request });
-
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      cookies: {
-        getAll() {
-          return request.cookies.getAll();
-        },
-        setAll(cookiesToSet, headers) {
-          cookiesToSet.forEach(({ name, value }) =>
-            request.cookies.set(name, value)
-          );
-          response = NextResponse.next({ request });
-          cookiesToSet.forEach(({ name, value, options }) =>
-            response.cookies.set(name, value, options)
-          );
-          Object.entries(headers ?? {}).forEach(([clave, valor]) =>
-            response.headers.set(clave, valor)
-          );
-        },
-      },
-    }
+  const usuario = await verificarSesion(
+    request.cookies.get(COOKIE_SESION)?.value
   );
-
-  // Refresca la sesión si el token expiró. No poner código entre
-  // createServerClient y getClaims().
-  const { data } = await supabase.auth.getClaims();
-  const usuario = data?.claims;
 
   const { pathname, search } = request.nextUrl;
   const esProtegida = RUTAS_PROTEGIDAS.some(
@@ -60,7 +33,7 @@ export async function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  return response;
+  return NextResponse.next();
 }
 
 export const config = {
